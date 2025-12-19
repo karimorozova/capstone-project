@@ -1,26 +1,53 @@
-import yaml
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
+from pathlib import Path
 
-with open("data/security_comparison.yaml", "r") as file:
-    data = yaml.safe_load(file)
+CSV_PATH = Path("output/messengers_comparison.csv")
+OUTPUT_PATH = Path("output/security_scores_heatmap.png")
 
-df = pd.DataFrame(data["messengers"])
+df = pd.read_csv(CSV_PATH)
 
-binary_fields = ["e2ee_default", "e2ee_available", "audited"]
-binary_df = df[["name"] + binary_fields].copy()
+score_columns = [
+    "e2ee_default_score",
+    "open_source_score",
+    "metadata_collection_score",
+    "audited_score",
+    "forward_secrecy_score",
+]
 
-# Перетворення булевих значень у 0/1
-for col in binary_fields:
-    binary_df[col] = binary_df[col].astype(int)
+heatmap_df = df[["name"] + score_columns].set_index("name")
 
-binary_df = binary_df.set_index("name")
+# Rename columns
+heatmap_df.rename(
+    columns={
+        "e2ee_default_score": "E2EE by default",
+        "open_source_score": "Open-source level",
+        "metadata_collection_score": "Metadata protection",
+        "audited_score": "Independent audit",
+        "forward_secrecy_score": "Forward secrecy",
+    },
+    inplace=True,
+)
 
-# --- HEATMAP ---
-plt.figure(figsize=(6, 4))
-sns.heatmap(binary_df, annot=True, cmap="Greens", vmin=0, vmax=1)
-plt.title("Secure Features Comparison")
+plt.figure(figsize=(10, 6))
+sns.heatmap(
+    heatmap_df,
+    annot=True,
+    cmap="Greens",
+    vmin=1,
+    vmax=3,
+    linewidths=0.5,
+    cbar_kws={"label": "Security score (1-3)"},
+)
+
+plt.title("Comparative Security Assessment of Popular Messengers")
+plt.ylabel("Messenger")
+plt.xlabel("Security Criteria")
 plt.tight_layout()
-plt.savefig("output/heatmap.png")
-print("Heatmap saved to output/heatmap.png")
+
+OUTPUT_PATH.parent.mkdir(exist_ok=True)
+plt.savefig(OUTPUT_PATH, dpi=300)
+plt.show()
+
+print(f"Heatmap saved to: {OUTPUT_PATH.resolve()}")

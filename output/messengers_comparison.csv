@@ -1,0 +1,5 @@
+name,encryption_type,e2ee_default,e2ee_available,protocol,ratchet,open_source,key_length,forward_secrecy,metadata_collection,server_architecture,audited,e2ee_default_score,open_source_score,metadata_collection_score,audited_score,forward_secrecy_score,total_score
+Signal,E2EE only,True,True,Signal Protocol,Full Double Ratchet,Fully open-source,"Curve25519, AES-256",Yes,Minimal,Centralized (minimal metadata),True,3,3,3,3,3,15
+WhatsApp,E2EE (default),True,True,Signal Protocol,Double Ratchet,Protocol open-source,"Curve25519, AES-256",Yes,High,Meta centralized,True,3,2,1,3,3,12
+Viber,End-to-end encryption,True,True,Proprietary protocol (inspired by Signal),Double Ratchet (implementation not fully disclosed),Closed-source,"Curve25519, AES-256",Yes,Moderate,Centralized (Rakuten-controlled servers),False,3,1,2,1,3,10
+Telegram,MTProto 2.0,False,True,MTProto (custom),Partial double ratchet,"Client open-source, server closed-source","2048-bit DH, AES-256",Only in Secret Chats,High,Centralized,False,1,2,1,1,2,7
