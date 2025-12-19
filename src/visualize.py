@@ -1,53 +1,39 @@
+import yaml
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
 from pathlib import Path
 
-CSV_PATH = Path("output/messengers_comparison.csv")
-OUTPUT_PATH = Path("output/security_scores_heatmap.png")
+DATA_PATH = Path("data/security_comparison.yaml")
+OUTPUT_PATH = Path("output/security_heatmap.png")
 
-df = pd.read_csv(CSV_PATH)
+with open(DATA_PATH, "r", encoding="utf-8") as f:
+    data = yaml.safe_load(f)
 
-score_columns = [
-    "e2ee_default_score",
-    "open_source_score",
-    "metadata_collection_score",
-    "audited_score",
-    "forward_secrecy_score",
-]
+df = pd.DataFrame(data["messengers"]).set_index("name")
 
-heatmap_df = df[["name"] + score_columns].set_index("name")
+mapping = {
+    True: 3,
+    False: 1,
+    "Only in Secret Chats": 2,
+    "Partial double ratchet": 2,
+    "Double Ratchet": 3,
+    "Full Double Ratchet": 3,
+    "MTProto 2.0": 2,
+    "Signal Protocol": 3,
+    "Proprietary protocol (inspired by Signal)": 2,
+    "E2EE (default)": 3,
+    "End-to-end encryption": 3,
+}
 
-# Rename columns
-heatmap_df.rename(
-    columns={
-        "e2ee_default_score": "E2EE by default",
-        "open_source_score": "Open-source level",
-        "metadata_collection_score": "Metadata protection",
-        "audited_score": "Independent audit",
-        "forward_secrecy_score": "Forward secrecy",
-    },
-    inplace=True,
-)
+df_numeric = df.applymap(lambda x: mapping.get(x, x)) 
+df_numeric = df_numeric.apply(pd.to_numeric, errors="coerce")  
 
-plt.figure(figsize=(10, 6))
-sns.heatmap(
-    heatmap_df,
-    annot=True,
-    cmap="Greens",
-    vmin=1,
-    vmax=3,
-    linewidths=0.5,
-    cbar_kws={"label": "Security score (1-3)"},
-)
-
-plt.title("Comparative Security Assessment of Popular Messengers")
-plt.ylabel("Messenger")
-plt.xlabel("Security Criteria")
+plt.figure(figsize=(12, 6))
+sns.heatmap(df_numeric, annot=df, fmt="", cmap="Greens", cbar_kws={"label": "Security Score"})
+plt.title("Security Criteria Heatmap")
 plt.tight_layout()
-
-OUTPUT_PATH.parent.mkdir(exist_ok=True)
-plt.savefig(OUTPUT_PATH, dpi=300)
+plt.savefig(OUTPUT_PATH)
 plt.show()
 
 print(f"Heatmap saved to: {OUTPUT_PATH.resolve()}")

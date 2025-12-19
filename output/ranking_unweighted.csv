@@ -1,0 +1,5 @@
+name,encryption_type,e2ee_default,e2ee_available,protocol,ratchet,open_source,key_length,forward_secrecy,metadata_collection,server_architecture,audited,total_score
+Telegram,2.0,1,3,,2.0,,,2.0,,Centralized,1,8.0
+WhatsApp,3.0,3,3,3.0,3.0,,,,,Meta centralized,3,15.0
+Signal,,3,3,3.0,3.0,,,,,Centralized (minimal metadata),3,12.0
+Viber,3.0,3,3,2.0,,,,,,Centralized (Rakuten-controlled servers),1,9.0
